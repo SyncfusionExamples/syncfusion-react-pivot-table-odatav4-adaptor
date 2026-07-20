@@ -1,23 +1,18 @@
 import * as React from 'react';
-import { PivotViewComponent } from '@syncfusion/ej2-react-pivotview';
+import { PivotViewComponent, CellEditSettings } from '@syncfusion/ej2-react-pivotview';
 import { DataManager, ODataV4Adaptor } from '@syncfusion/ej2-data';
+import type { DataSourceSettingsModel } from '@syncfusion/ej2-pivotview/src/model/datasourcesettings-model';
+import type { BeginDrillThroughEventArgs } from '@syncfusion/ej2-pivotview';
 import './App.css';
 
-function App() {
-    // Configure DataManager with UrlAdaptor.
-    const data = new DataManager({
+function App(): React.ReactElement {
+    // Configure DataManager with CustomAdaptor.
+    const data: DataManager = new DataManager({
         url: 'http://localhost:5092/odata/Orders',
         adaptor: new ODataV4Adaptor(),
     });
 
-    const editSettings = {
-        allowEditing: true,    // Enables the Edit button and allows users to modify existing records
-        allowAdding: true,     // Enables the Add button and allows users to create new records
-        allowDeleting: true,   // Enables the Delete button and allows users to remove records
-        mode: 'Normal'         // Uses Normal mode (popup dialog) for editing; other options: 'Dialog', 'Batch'
-    };
-
-    const dataSourceSettings = {
+    const dataSourceSettings: DataSourceSettingsModel = {
         dataSource: data,
         expandAll: false,
         rows: [{ name: 'CustomerID' }],
@@ -25,9 +20,20 @@ function App() {
         values: [{ name: 'Freight' }],
         formatSettings: [{ name: 'Freight', format: 'N0' }],
     };
-    let pivotObj;
+
+    // Enable editing functionality
+    const editSettings: CellEditSettings = {
+        allowEditing: true,    // Enables the Edit button and allows users to modify existing records.
+        allowAdding: true,     // Enables the Add button and allows users to create new records.
+        allowDeleting: true,   // Enables the Delete button and allows users to remove records.
+        mode: 'Normal'         // Uses Normal mode (popup dialog) for editing; other options: 'Dialog', 'Batch', 'CommandColumn'.
+    };
+
+
+    const pivotObj = React.useRef<PivotViewComponent>(null);
+
     // Configure beginDrillThrough event to set the primary key for CRUD operations
-    function beginDrillThrough(args) {
+    function beginDrillThrough(args: BeginDrillThroughEventArgs) {
         // Iterate through all columns in the drill-through grid
         for (var i = 0; i < args.gridObj.columns.length; i++) {
             // Check if the current column is the primary key column
@@ -45,9 +51,10 @@ function App() {
             }
         }
     }
+
     return (
         <div className='control-section' style={{ margin: 100 }}>
-            <PivotViewComponent ref={d => pivotObj = d} id='PivotView' height={350} width={700} editSettings={editSettings} beginDrillThrough={beginDrillThrough} dataSourceSettings={dataSourceSettings}>
+            <PivotViewComponent ref={pivotObj} id='PivotView' height={350} width={700} dataSourceSettings={dataSourceSettings} editSettings={editSettings} beginDrillThrough={beginDrillThrough}>
             </PivotViewComponent>
         </div>
     );
